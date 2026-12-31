@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loginSchema, registerSchema, resetSchema } from '../src/modules/auth/auth.validation.js';
 
-const valid = { firstName: 'Ada', lastName: 'Student', email: 'ada@example.test', accountType: 'STUDENT', password: 'StrongPassword9!', acceptedTerms: true };
+const valid = { firstName: 'Ada', lastName: 'Student', email: 'ada@example.test', accountType: 'STUDENT', password: 'StrongPassword9', acceptedTerms: true };
 describe('authentication request validation', () => {
   it('accepts public student and recruiter registration', () => { expect(registerSchema.safeParse(valid).success).toBe(true); expect(registerSchema.safeParse({ ...valid, accountType: 'RECRUITER' }).success).toBe(true); });
   it('rejects privileged role escalation and unaccepted terms', () => { expect(registerSchema.safeParse({ ...valid, accountType: 'ADMIN' }).success).toBe(false); expect(registerSchema.safeParse({ ...valid, acceptedTerms: false }).success).toBe(false); });

@@ -3,11 +3,11 @@ import { registerSchema } from './register.schema';
 
 const validRegistration = {
   firstName: 'Abebe', lastName: 'Student', email: 'abebe@example.test', phoneNumber: '',
-  accountType: 'STUDENT', password: 'StrongPassword9!', confirmPassword: 'StrongPassword9!', acceptedTerms: true,
+  accountType: 'STUDENT', password: 'StrongPassword9', confirmPassword: 'StrongPassword9', acceptedTerms: true,
 } as const;
 
 describe('registration form validation', () => {
-  it('accepts a valid student registration', () => {
+  it('accepts a valid registration without a symbol when the remaining password rules are met', () => {
     expect(registerSchema.safeParse(validRegistration).success).toBe(true);
   });
   it('rejects weak passwords before making an API request', () => {

@@ -9,8 +9,7 @@ export const registerSchema = z.object({
   password: z.string().min(12, 'Use at least 12 characters.')
     .regex(/[a-z]/, 'Add a lowercase letter.')
     .regex(/[A-Z]/, 'Add an uppercase letter.')
-    .regex(/[0-9]/, 'Add a number.')
-    .regex(/[^A-Za-z0-9]/, 'Add a symbol.'),
+    .regex(/[0-9]/, 'Add a number.'),
   confirmPassword: z.string(),
   acceptedTerms: z.boolean().refine(Boolean, 'Accept the terms to create an account.'),
 }).refine((data) => data.password === data.confirmPassword, {
