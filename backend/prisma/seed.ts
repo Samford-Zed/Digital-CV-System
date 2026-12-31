@@ -14,7 +14,7 @@ async function main() {
     const email = `${role.toLowerCase()}@credicv.local`;
     const password = supplied ?? `Tmp-${randomBytes(16).toString('base64url')}!`;
     const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
-    const user = await prisma.user.upsert({ where: { email }, update: {}, create: { firstName: role.charAt(0) + role.slice(1).toLowerCase(), lastName: 'Demo', email, passwordHash, emailVerifiedAt: new Date(), accountStatus: 'ACTIVE' } });
+    const user = await prisma.user.upsert({ where: { email }, update: { passwordHash, emailVerifiedAt: new Date(), accountStatus: 'ACTIVE' }, create: { firstName: role.charAt(0) + role.slice(1).toLowerCase(), lastName: 'Demo', email, passwordHash, emailVerifiedAt: new Date(), accountStatus: 'ACTIVE' } });
     const roleRow = await prisma.role.findUniqueOrThrow({ where: { name: role } });
     await prisma.userRole.upsert({ where: { userId_roleId: { userId: user.id, roleId: roleRow.id } }, update: {}, create: { userId: user.id, roleId: roleRow.id } });
     accounts.push({ email, password, role });
