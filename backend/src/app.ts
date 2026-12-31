@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { randomUUID } from 'node:crypto';
-import pinoHttp from 'pino-http';
+import { pinoHttp } from 'pino-http';
 import pino from 'pino';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
