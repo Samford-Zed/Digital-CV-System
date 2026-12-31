@@ -1,0 +1,26 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { randomUUID } from 'node:crypto';
+import pinoHttp from 'pino-http';
+import pino from 'pino';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env.js';
+import { openApiDocument } from './config/openapi.js';
+import { prisma } from './infrastructure/database/client.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+
+const logger = pino({ level: env.NODE_ENV === 'development' ? 'debug' : 'info', redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers.set-cookie', 'body.password', 'body.refreshToken', 'body.token'] });
+export const app = express();
+app.disable('x-powered-by'); app.set('trust proxy', 1);
+app.use(pinoHttp({ logger, genReqId: (req, res) => { const id = req.headers['x-request-id']; const value = typeof id === 'string' && id.length < 100 ? id : randomUUID(); res.setHeader('x-request-id', value); return value; }, serializers: { req: (req) => ({ id: req.id, method: req.method, url: req.url }) } }));
+app.use(helmet()); app.use(cors({ origin: env.FRONTEND_URL, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'] }));
+app.use(express.json({ limit: '32kb' })); app.use(cookieParser());
+app.get('/api/v1/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));
+app.get('/api/v1/health/ready', async (_req, res, next) => { try { await prisma.$queryRaw`SELECT 1`; res.json({ success: true, data: { status: 'ready', database: 'connected' } }); } catch (e) { next(e); } });
+app.get('/api/v1/openapi.json', (_req, res) => res.json(openApiDocument));
+app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+app.use('/api/v1/auth', authRoutes);
+app.use(notFound); app.use(errorHandler);
