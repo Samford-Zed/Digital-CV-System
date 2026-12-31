@@ -17,7 +17,7 @@ Copy-Item frontend/.env.example frontend/.env
 Replace both JWT secrets in `backend/.env` with separate random values of at least 32 characters. The provided database values match the development Compose service. Start PostgreSQL and Mailpit:
 
 ```powershell
-docker compose up -d postgres mailpit
+docker compose up -d postgres mailpit adminer
 npm install
 npm run db:generate
 npm run db:migrate
@@ -25,7 +25,9 @@ npm run db:seed
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`. API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`.
+Frontend: `http://localhost:5173`. API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`; Adminer: `http://localhost:8080`.
+
+In Adminer, select **PostgreSQL** as the system, use `postgres` as the server, `credicv` as the username and database, and the development password `credicv_dev_only`. These credentials are only for the local Compose database.
 
 Set `VITE_PRODUCT_NAME` in `frontend/.env` to change the displayed product name. `VITE_API_URL` configures the backend base URL.
 
