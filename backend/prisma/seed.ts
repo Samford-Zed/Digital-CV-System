@@ -7,7 +7,7 @@ const roles: RoleName[] = ['STUDENT', 'SUPERVISOR', 'EXAMINER', 'RECRUITER', 'AD
 async function main() {
   for (const name of roles) await prisma.role.upsert({ where: { name }, update: {}, create: { name } });
   if (process.env.NODE_ENV === 'production') throw new Error('Development seed accounts are disabled in production.');
-  const supplied = process.env.SEED_PASSWORD;
+  const supplied = process.env.SEED_PASSWORD?.trim() || undefined;
   if (supplied && supplied.length < 12) throw new Error('SEED_PASSWORD must be at least 12 characters.');
   const accounts = [] as { email: string; password: string; role: RoleName }[];
   for (const role of roles) {
