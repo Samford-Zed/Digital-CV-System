@@ -20,6 +20,6 @@
 
 - `npm install --include=optional` — clean install completed; Windows Rollup and esbuild binaries are present. `package-lock.json` is committed.
 - `npm run db:generate` — passed after Prisma engine access was available.
-- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` — passed. Vitest reports 1 file and 4 tests passed.
+- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` — passed after the Windows install fix. Vitest reports 2 files and 7 tests passed.
 - `npm run db:seed` — passed and emitted temporary credentials; a seeded student login returned success.
-- API `/api/v1/health` returned `ok`; frontend returned HTTP 200. Vite selected port 5175 because ports 5173 and 5174 were already in use. Detailed visual and responsive browser checks remain to be done.
+- API `/api/v1/health` returned `ok`; frontend returned HTTP 200. Vite selected port 5175 because ports 5173 and 5174 were already in use. CORS preflight from port 5175 returned 204 with the matching allow-origin header; `/favicon.svg` returned HTTP 200. Detailed responsive browser checks remain to be done.
