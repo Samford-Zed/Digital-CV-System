@@ -2,6 +2,7 @@
   "name": "digital-cv-system",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "workspaces": ["backend", "frontend"],
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace backend\" \"npm:dev --workspace frontend\"",
