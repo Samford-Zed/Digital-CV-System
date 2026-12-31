@@ -14,11 +14,12 @@
 - No CV, claim, evidence, verification, attestation, consent, QR, or revocation workflows; those belong to later roadmap phases.
 - Role assignment for production privileged accounts needs an authenticated administrative provisioning workflow.
 - Email delivery and database-backed integration checks need PostgreSQL and SMTP; Docker is unavailable in the current environment.
-- Auth input validation tests are authored but could not execute because npm dependencies were not installable in this environment. Full database-backed authentication scenarios and browser/device responsive checks remain to be run with services available.
+- Auth input validation tests pass. A seeded student account was also verified through the running API. Full database-backed auth scenarios and browser/device responsive checks remain to be added.
 
 ## Verification attempted
 
-- `npm install` — blocked: npm cache access and package registry requests returned `EACCES` in the environment; no dependencies were installed.
-- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` — each attempted and stopped because the corresponding local CLI (`tsc`, `eslint`, or `vitest`) is unavailable without installed dependencies.
-- `npm run db:migrate` — not run because PostgreSQL and Docker are unavailable (`psql` and `docker` are not installed).
-- Browser inspection and app startup — not possible because dependencies and the database service are unavailable.
+- `npm install --include=optional` — clean install completed; Windows Rollup and esbuild binaries are present. `package-lock.json` is committed.
+- `npm run db:generate` — passed after Prisma engine access was available.
+- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` — passed. Vitest reports 1 file and 4 tests passed.
+- `npm run db:seed` — passed and emitted temporary credentials; a seeded student login returned success.
+- API `/api/v1/health` returned `ok`; frontend returned HTTP 200. Vite selected port 5175 because ports 5173 and 5174 were already in use. Detailed visual and responsive browser checks remain to be done.
