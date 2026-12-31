@@ -11,10 +11,10 @@ import { authRepository } from './auth.repository.js';
 import type { RegisterInput } from './auth.validation.js';
 
 const safeUser = (u: NonNullable<Awaited<ReturnType<typeof authRepository.findById>>>) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, email: u.email, phoneNumber: u.phoneNumber, profileImage: u.profileImage, emailVerifiedAt: u.emailVerifiedAt, accountStatus: u.accountStatus, roles: u.roles.map((r) => r.role.name) });
-const issueAccess = (userId: string, roles: RoleName[]) => jwt.sign({ roles }, env.JWT_ACCESS_SECRET, { subject: userId, issuer: 'credicv-api', audience: 'credicv-web', algorithm: 'HS256', expiresIn: env.ACCESS_TOKEN_EXPIRY as jwt.SignOptions['expiresIn'] });
+const issueAccess = (userId: string, roles: RoleName[]) => jwt.sign({ roles }, env.JWT_ACCESS_SECRET, { subject: userId, issuer: 'credicv-api', audience: 'credicv-web', algorithm: 'HS256', expiresIn: env.ACCESS_TOKEN_EXPIRY as Exclude<jwt.SignOptions['expiresIn'], undefined> });
 const verifyRefresh = (token: string) => { try { return jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: ['HS256'], issuer: 'credicv-api', audience: 'credicv-refresh' }) as jwt.JwtPayload; } catch { throw new AppError(401, 'INVALID_REFRESH', 'The refresh session is invalid or expired.'); } };
 const makeRefresh = (userId: string, familyId: string) => {
-  const token = jwt.sign({ familyId }, env.JWT_REFRESH_SECRET, { subject: userId, issuer: 'credicv-api', audience: 'credicv-refresh', algorithm: 'HS256', expiresIn: env.REFRESH_TOKEN_EXPIRY as jwt.SignOptions['expiresIn'] });
+  const token = jwt.sign({ familyId }, env.JWT_REFRESH_SECRET, { subject: userId, issuer: 'credicv-api', audience: 'credicv-refresh', algorithm: 'HS256', expiresIn: env.REFRESH_TOKEN_EXPIRY as Exclude<jwt.SignOptions['expiresIn'], undefined> });
   const decoded = jwt.decode(token) as jwt.JwtPayload;
   return { token, digest: digestToken(token), expiresAt: new Date((decoded.exp ?? 0) * 1000), familyId };
 };
