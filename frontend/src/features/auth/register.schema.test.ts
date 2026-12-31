@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { registerSchema } from './register.schema';
+import { registrationPayload } from './RegisterForm';
 
 const validRegistration = {
   firstName: 'Abebe', lastName: 'Student', email: 'abebe@example.test', phoneNumber: '',
@@ -16,5 +17,11 @@ describe('registration form validation', () => {
   it('requires accepted terms and matching passwords', () => {
     expect(registerSchema.safeParse({ ...validRegistration, acceptedTerms: false }).success).toBe(false);
     expect(registerSchema.safeParse({ ...validRegistration, confirmPassword: 'DifferentPassword9!' }).success).toBe(false);
+  });
+  it('includes accepted terms in the API payload and omits confirmation', () => {
+    const parsed = registerSchema.parse(validRegistration);
+    const payload = registrationPayload(parsed);
+    expect(payload.acceptedTerms).toBe(true);
+    expect('confirmPassword' in payload).toBe(false);
   });
 });

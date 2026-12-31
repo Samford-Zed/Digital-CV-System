@@ -7,6 +7,18 @@ import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { registerSchema, type RegisterFormValues } from './register.schema';
 
+export function registrationPayload(values: RegisterFormValues) {
+  return {
+    firstName: values.firstName,
+    lastName: values.lastName,
+    email: values.email,
+    phoneNumber: values.phoneNumber,
+    accountType: values.accountType,
+    password: values.password,
+    acceptedTerms: values.acceptedTerms,
+  };
+}
+
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -16,9 +28,8 @@ export function RegisterForm() {
   });
 
   async function submit(values: RegisterFormValues) {
-    const payload = { firstName: values.firstName, lastName: values.lastName, email: values.email, phoneNumber: values.phoneNumber, accountType: values.accountType, password: values.password };
     try {
-      await api.post('/auth/register', payload);
+      await api.post('/auth/register', registrationPayload(values));
       toast.success('Check your email to verify your account');
     } catch (error: unknown) {
       const responseMessage = (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message;
