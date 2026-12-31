@@ -25,7 +25,7 @@ npm run db:seed
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`. API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`; Adminer: `http://localhost:8080`.
+Frontend: `http://localhost:5173`. API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`; Adminer: `http://localhost:8081`.
 
 In Adminer, select **PostgreSQL** as the system, use `postgres` as the server, `credicv` as the username and database, and the development password `credicv_dev_only`. These credentials are only for the local Compose database.
 
