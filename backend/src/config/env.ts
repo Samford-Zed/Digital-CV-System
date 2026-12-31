@@ -8,5 +8,6 @@ const schema = z.object({
   ACCESS_TOKEN_EXPIRY: z.string().default('15m'), REFRESH_TOKEN_EXPIRY: z.string().default('7d'),
   SMTP_HOST: z.string(), SMTP_PORT: z.coerce.number().int().default(1025), SMTP_USER: z.string().default(''),
   SMTP_PASSWORD: z.string().default(''), EMAIL_FROM: z.string().default('CrediCV <no-reply@localhost>'),
+  EMAIL_VERIFICATION_REQUIRED: z.preprocess((value) => value ?? (process.env.NODE_ENV === 'production' ? 'true' : 'false'), z.enum(['true', 'false']).transform((value) => value === 'true')),
 });
 export const env = schema.parse(process.env);

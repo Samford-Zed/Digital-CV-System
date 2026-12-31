@@ -4,7 +4,7 @@
 
 - npm workspace monorepo with TypeScript React/Vite frontend and Express backend.
 - PostgreSQL Prisma Phase 1 schema and migration for users, roles, sessions, verification/reset tokens, and audit logs.
-- Argon2id authentication, JWT access tokens, rotating refresh cookie sessions, reuse-family revocation, email verification, password reset/change, logout, role checks, and auth audit events.
+- Argon2id authentication, JWT access tokens, rotating refresh cookie sessions, reuse-family revocation, optional email verification (disabled by default for local development), password reset/change, logout, role checks, and auth audit events.
 - Express hardening, request IDs, Pino redaction, Zod request validation, rate limits, CORS, health endpoints, and graceful shutdown.
 - Public responsive landing page; registration, login, email verification, password recovery pages; role-gated workspace navigation and honest empty states.
 - Persistent light/dark mode toggle on the public landing page, authentication pages, and role workspaces.

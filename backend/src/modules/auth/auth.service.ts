@@ -24,19 +24,24 @@ export const authService = {
     if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) throw new AppError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
     const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
     const role = await prisma.role.findUniqueOrThrow({ where: { name: input.accountType } });
-    const user = await prisma.user.create({ data: { firstName: input.firstName, lastName: input.lastName, email, passwordHash, ...(input.phoneNumber ? { phoneNumber: input.phoneNumber } : {}), accountStatus: AccountStatus.PENDING, roles: { create: { roleId: role.id } } }, include: { roles: { include: { role: true } } } });
-    const token = newOpaqueToken();
-    await prisma.emailVerificationToken.create({ data: { userId: user.id, digest: digestToken(token), expiresAt: expiryDate(1) } });
-    await sendActionEmail(user.email, 'Verify your CrediCV email', `${env.FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`);
+    const user = await prisma.user.create({ data: { firstName: input.firstName, lastName: input.lastName, email, passwordHash, ...(input.phoneNumber ? { phoneNumber: input.phoneNumber } : {}), accountStatus: env.EMAIL_VERIFICATION_REQUIRED ? AccountStatus.PENDING : AccountStatus.ACTIVE, roles: { create: { roleId: role.id } } }, include: { roles: { include: { role: true } } } });
+    if (env.EMAIL_VERIFICATION_REQUIRED) {
+      const token = newOpaqueToken();
+      await prisma.emailVerificationToken.create({ data: { userId: user.id, digest: digestToken(token), expiresAt: expiryDate(1) } });
+      await sendActionEmail(user.email, 'Verify your CrediCV email', `${env.FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`);
+    }
     return safeUser(user);
   },
   async login(emailInput: string, password: string) {
     const user = await authRepository.findByEmail(emailInput.trim().toLowerCase());
     if (!user || !(await argon2.verify(user.passwordHash, password))) { await prisma.auditLog.create({ data: { action: 'AUTH_LOGIN_FAILED' } }); throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.'); }
-    if (user.accountStatus !== 'ACTIVE' || !user.emailVerifiedAt) throw new AppError(403, 'ACCOUNT_INACTIVE', 'Verify your email before signing in.');
+    const accountStatus = user.accountStatus === 'PENDING' && !env.EMAIL_VERIFICATION_REQUIRED ? 'ACTIVE' : user.accountStatus;
+    if (accountStatus !== 'ACTIVE' || (env.EMAIL_VERIFICATION_REQUIRED && !user.emailVerifiedAt)) throw new AppError(403, 'ACCOUNT_INACTIVE', 'Verify your email before signing in.');
+    if (user.accountStatus !== accountStatus) await prisma.user.update({ where: { id: user.id }, data: { accountStatus } });
+    const activeUser = accountStatus === user.accountStatus ? user : { ...user, accountStatus };
     const familyId = randomUUID(); const session = makeRefresh(user.id, familyId);
     await prisma.$transaction([prisma.refreshSession.create({ data: { userId: user.id, tokenDigest: session.digest, familyId, expiresAt: session.expiresAt } }), prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }), prisma.auditLog.create({ data: { actorId: user.id, action: 'AUTH_LOGIN' } })]);
-    return { user: safeUser(user), accessToken: issueAccess(user.id, user.roles.map((r) => r.role.name)), refreshToken: session.token };
+    return { user: safeUser(activeUser), accessToken: issueAccess(user.id, user.roles.map((r) => r.role.name)), refreshToken: session.token };
   },
   async refresh(token: string) {
     const payload = verifyRefresh(token); if (!payload.sub || !payload.familyId) throw new AppError(401, 'INVALID_REFRESH', 'The refresh session is invalid or expired.');
@@ -45,7 +50,7 @@ export const authService = {
     if (row.revokedAt) { await prisma.$transaction([prisma.refreshSession.updateMany({ where: { familyId: row.familyId, revokedAt: null }, data: { revokedAt: new Date() } }), prisma.auditLog.create({ data: { actorId: row.userId, action: 'AUTH_REFRESH_REUSE', entityType: 'RefreshSession', entityId: row.familyId } })]); throw new AppError(401, 'REFRESH_REUSE', 'Refresh token reuse detected. Sign in again.'); }
     if (row.expiresAt <= new Date()) throw new AppError(401, 'INVALID_REFRESH', 'The refresh session is invalid or expired.');
     const user = await authRepository.findById(row.userId);
-    if (!user || user.accountStatus !== 'ACTIVE' || !user.emailVerifiedAt) throw new AppError(403, 'ACCOUNT_INACTIVE', 'This account is not active.');
+    if (!user || user.accountStatus !== 'ACTIVE' || (env.EMAIL_VERIFICATION_REQUIRED && !user.emailVerifiedAt)) throw new AppError(403, 'ACCOUNT_INACTIVE', 'This account is not active.');
     const next = makeRefresh(user.id, row.familyId);
     try { await prisma.$transaction(async (tx) => { const result = await tx.refreshSession.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: new Date() } }); if (result.count !== 1) throw new AppError(401, 'REFRESH_REUSE', 'Refresh token reuse detected. Sign in again.'); const created = await tx.refreshSession.create({ data: { userId: user.id, tokenDigest: next.digest, familyId: next.familyId, expiresAt: next.expiresAt } }); await tx.refreshSession.update({ where: { id: row.id }, data: { replacedById: created.id } }); }); } catch (error) { if (error instanceof AppError && error.code === 'REFRESH_REUSE') await prisma.$transaction([prisma.refreshSession.updateMany({ where: { familyId: row.familyId, revokedAt: null }, data: { revokedAt: new Date() } }), prisma.auditLog.create({ data: { actorId: row.userId, action: 'AUTH_REFRESH_REUSE', entityType: 'RefreshSession', entityId: row.familyId } })]); throw error; }
     return { user: safeUser(user), accessToken: issueAccess(user.id, user.roles.map((r) => r.role.name)), refreshToken: next.token };

@@ -29,8 +29,8 @@ export function RegisterForm() {
 
   async function submit(values: RegisterFormValues) {
     try {
-      await api.post('/auth/register', registrationPayload(values));
-      toast.success('Check your email to verify your account');
+      const response = await api.post<{ data: { emailVerificationRequired: boolean } }>('/auth/register', registrationPayload(values));
+      toast.success(response.data.data.emailVerificationRequired ? 'Check your email to verify your account' : 'Account created. You can now sign in.');
     } catch (error: unknown) {
       const responseMessage = (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message;
       toast.error(responseMessage ?? 'Could not create your account. Please try again.');

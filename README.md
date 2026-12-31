@@ -14,7 +14,7 @@ Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-Replace both JWT secrets in `backend/.env` with separate random values of at least 32 characters. The provided database values match the development Compose service. Start PostgreSQL and Mailpit:
+Replace both JWT secrets in `backend/.env` with separate random values of at least 32 characters. Email verification is disabled in development by default (`EMAIL_VERIFICATION_REQUIRED=false`) and required in production by default; set the variable to `true` or `false` to override. The provided database values match the development Compose service. Start PostgreSQL and Mailpit:
 
 ```powershell
 docker compose up -d postgres mailpit adminer
