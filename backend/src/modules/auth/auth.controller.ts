@@ -1,10 +1,12 @@
 import type { Request, Response } from 'express';
 import { AppError } from '../../shared/errors/app-error.js';
+import { env } from '../../config/env.js';
+import { isAllowedFrontendOrigin } from '../../config/origins.js';
 import { authService } from './auth.service.js';
 import { changePasswordSchema, emailSchema, loginSchema, registerSchema, resetSchema, tokenSchema } from './auth.validation.js';
 
 const cookieOptions = (maxAge?: number) => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/api/v1/auth', ...(maxAge === undefined ? {} : { maxAge }) });
-function csrf(req: Request) { if (req.header('origin') !== process.env.FRONTEND_URL) throw new AppError(403, 'CSRF_REJECTED', 'Request origin is not allowed.'); }
+function csrf(req: Request) { if (!isAllowedFrontendOrigin(req.header('origin'), env.FRONTEND_URL, env.NODE_ENV)) throw new AppError(403, 'CSRF_REJECTED', 'Request origin is not allowed.'); }
 export const authController = {
   register: async (req: Request, res: Response) => { const user = await authService.register(registerSchema.parse(req.body)); res.status(201).json({ success: true, data: { user }, requestId: req.requestId }); },
   login: async (req: Request, res: Response) => { const input = loginSchema.parse(req.body); const result = await authService.login(input.email, input.password); res.cookie('refreshToken', result.refreshToken, cookieOptions(7 * 86400000)); res.json({ success: true, data: { user: result.user, accessToken: result.accessToken }, requestId: req.requestId }); },
