@@ -1,6 +1,6 @@
 # CrediCV
 
-Consent-Aware, Revocable, and Evidence-Based Digital CV Attestation and Verification System — ASTU CSE capstone project. Phase 1 delivers the project foundation, secure authentication, and role-based dashboard shell. Later workflows are intentionally represented as unavailable sections.
+Consent-Aware, Revocable, and Evidence-Based Digital CV Attestation and Verification System — ASTU CSE capstone project. Phase 1 provides the project foundation and secure authentication. Phase 2 adds student profiles and private digital CV management. Claims, evidence review, attestations, sharing, QR, and verification are later phases and are not available yet.
 
 ## Requirements
 
@@ -25,11 +25,13 @@ npm run db:seed
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`. API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`; Adminer: `http://localhost:8081`.
+Frontend: `http://localhost:5173` (Vite may select the next port if busy). API: `http://localhost:4000/api/v1/health`; Mailpit inbox: `http://localhost:8025`; Adminer: `http://localhost:8081`.
 
 In Adminer, select **PostgreSQL** as the system, use `postgres` as the server, `credicv` as the username and database, and the development password `credicv_dev_only`. These credentials are only for the local Compose database.
 
 Set `VITE_PRODUCT_NAME` in `frontend/.env` to change the displayed product name. `VITE_API_URL` configures the backend base URL.
+
+After signing in as a student, use the student dashboard to manage the academic/professional profile and its privacy allowlist, create multiple CVs, and build education, experience, projects, skills, certifications, achievements, languages, and references. The builder supports three A4 PDF templates. PDFs are labeled owner-generated and not independently verified. Publishing a CV does not create a public link.
 
 For seed accounts, optionally set `SEED_PASSWORD` in `backend/.env` (at least 12 characters). Otherwise the seed generates temporary credentials and prints them once. Seeded account emails are `student@credicv.local`, `supervisor@credicv.local`, `examiner@credicv.local`, `recruiter@credicv.local`, and `admin@credicv.local`. Never use development seeds in production.
 
@@ -46,6 +48,8 @@ npm run db:seed
 ```
 
 `npm run db:migrate` applies committed Prisma migrations. To create a migration after a schema change, use `npx prisma migrate dev --schema backend/prisma/schema.prisma --name describe_change` with the database running.
+
+If Vite or Vitest reports `Cannot read directory "../../../..": Access is denied` before loading its config, run the same npm command from a terminal with read access to the complete workspace path. This is a tool-process filesystem restriction and occurs before the app code or tests run.
 
 ## Architecture and API
 

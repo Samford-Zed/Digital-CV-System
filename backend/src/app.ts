@@ -11,6 +11,8 @@ import { isAllowedFrontendOrigin } from './config/origins.js';
 import { openApiDocument } from './config/openapi.js';
 import { prisma } from './infrastructure/database/client.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import profileRoutes from './modules/profiles/profile.routes.js';
+import cvRoutes from './modules/cvs/cv.routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const logger = pino({ level: env.NODE_ENV === 'development' ? 'debug' : 'info', redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers.set-cookie', 'body.password', 'body.refreshToken', 'body.token'] });
@@ -24,4 +26,6 @@ app.get('/api/v1/health/ready', async (_req, res, next) => { try { await prisma.
 app.get('/api/v1/openapi.json', (_req, res) => res.json(openApiDocument));
 app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/profiles', profileRoutes);
+app.use('/api/v1/cvs', cvRoutes);
 app.use(notFound); app.use(errorHandler);

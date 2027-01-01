@@ -5,6 +5,7 @@ coverage/
 .env.*
 !.env.example
 backend/prisma/dev.db
+/storage/private/
 *.log
 .DS_Store
 .npm-cache/

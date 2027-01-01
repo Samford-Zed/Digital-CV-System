@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { authenticate, authorize } from '../../middleware/auth.js';
+import { cvController as c } from './cv.controller.js';
+
+const router = Router();
+router.use(authenticate, authorize('STUDENT'));
+router.get('/dashboard', c.dashboard);
+router.post('/', c.create);
+router.get('/', c.list);
+router.post('/:id/duplicate', c.duplicate);
+router.post('/:id/archive', c.archive);
+router.post('/:id/publish', c.publish);
+router.put('/:id/sections/order', c.sectionsOrder);
+router.get('/:id/revisions', c.revisions);
+router.get('/:id', c.get);
+router.patch('/:id', c.patch);
+router.delete('/:id', c.remove);
+router.post('/:cvId/:collection/order', c.entryOrder);
+router.get('/:cvId/:collection', c.entries);
+router.post('/:cvId/:collection', c.createEntry);
+router.patch('/:cvId/:collection/:entryId', c.updateEntry);
+router.delete('/:cvId/:collection/:entryId', c.deleteEntry);
+export default router;
